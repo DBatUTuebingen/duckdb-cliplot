@@ -6,3 +6,6 @@
 	path = extension-ci-tools
 	url = https://github.com/duckdb/extension-ci-tools
 	branch = main
+[submodule "incplot-lib"]
+	path = incplot-lib
+	url = https://github.com/InCom-0/incplot-lib

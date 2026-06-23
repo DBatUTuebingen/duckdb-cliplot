@@ -1,0 +1,203 @@
+# name: test/sql/cliplot.test
+# description: test cliplot extension
+# group: [sql]
+
+# Before we load the extension, this will fail
+statement error
+FROM plot((
+    VALUES ([(-3, 9), (-2, 4), (-1, 1), (0, 0), (1, 1), (2, 4), (3, 9)])
+), type=line);
+----
+Catalog Error: Table Function with name plot does not exist!
+
+# Require statement will ensure this test is run with this extension loaded
+require cliplot
+
+# Bar chart
+statement ok
+FROM plot((
+    VALUES ([(-2, 4), (-1, 1), (0, 0), (1, 1), (2, 4)])
+), type=bar);
+
+# BarHM chart
+statement ok
+FROM plot((
+    VALUES ([(-2, 4), (-1, 1), (0, 0), (1, 1), (2, 4)])
+), type=barhm);
+
+# BarHS chart
+statement ok
+FROM plot((
+    VALUES ([(-2, 4), (-1, 1), (0, 0), (1, 1), (2, 4)])
+), type=barhs);
+
+# BarV chart
+statement ok
+FROM plot((
+    VALUES ([(-2, 4), (-1, 1), (0, 0), (1, 1), (2, 4)])
+), type=barv);
+
+# BarVM chart
+statement ok
+FROM plot((
+    VALUES ([(-2, 4), (-1, 1), (0, 0), (1, 1), (2, 4)])
+), type=barvm);
+
+# Line chart
+statement ok
+FROM plot((
+    VALUES ([(-2, 4), (-1, 1), (0, 0), (1, 1), (2, 4)])
+), type=line);
+
+# Scatter chart
+statement ok
+FROM plot((
+    VALUES ([(-2, 4), (-1, 1), (0, 0), (1, 1), (2, 4)])
+), type=scatter);
+
+# Wrong plot type
+statement error
+FROM plot((
+    VALUES ([(-2, 4), (-1, 1), (0, 0), (1, 1), (2, 4)])
+), type=notarealtype);
+----
+Binder Error: unknown plot type "notarealtype"
+
+# No type argument (use default)
+statement ok
+FROM plot((
+    VALUES ([(-2, 4), (-1, 1), (0, 0), (1, 1), (2, 4)])
+));
+
+# Specify width and height
+statement ok
+FROM plot((
+    VALUES ([(-2, 4), (-1, 1), (0, 0), (1, 1), (2, 4)])
+), width=50, height=20);
+
+# Specify column name to plot
+statement ok
+WITH myvals(v, w) AS (VALUES (-2, 4), (-1, 1), (0, 0), (1, 1), (2, 4))
+FROM plot((
+    SELECT list((v, w)) AS customPlotName,
+           'constant'   AS additionalColumnName
+    FROM   myvals
+), col=customPlotName);
+
+# Specified column name is not in the table
+statement error
+WITH myvals(v, w) AS (VALUES (-2, 4), (-1, 1), (0, 0), (1, 1), (2, 4))
+FROM plot((
+    SELECT list((v, w)) AS customPlotName,
+           'constant'   AS additionalColumnName
+    FROM   myvals
+), col=nonExistingColumn);
+----
+Binder Error: unknown column name "nonExistingColumn"
+
+# Named structs for axis labels
+statement ok
+FROM plot((
+    VALUES ([{'a': -2, 'b': 4}, {'a': -1, 'b': 1},
+             {'a':  0, 'b': 0}, {'a':  1, 'b': 1},
+             {'a':  2, 'b': 4}])
+), width=50, height=20);
+
+# No table passed to plot()
+statement error
+FROM plot();
+----
+Binder Error: No function matches the given name and argument types 'plot()'.
+
+# Column to plot is no list
+statement error
+FROM plot((
+    VALUES (1), (2), (3)
+));
+----
+Binder Error: plot() requires a *list* of struct of two values, either both numbers, or a text and a number, as column to plot
+
+# Column to plot is a list that does not contain structs
+statement error
+FROM plot((
+    VALUES ([1, 2, 3])
+));
+----
+Binder Error: plot() requires a list of *struct* of two values, either both numbers, or a text and a number, as column to plot
+
+# Column to plot is a list with structs that have less than 2 fields
+statement error
+FROM plot((
+    VALUES ([row(1), row(2), row(3)])
+));
+----
+Binder Error: plot() requires a list of struct of *two values*, either both numbers, or a text and a number, as column to plot
+
+# Column to plot is a list with structs that have more than 2 fields
+statement error
+FROM plot((
+    VALUES ([(1, 2, 3), (4, 5, 6), (7, 8, 9)])
+));
+----
+Binder Error: plot() requires a list of struct of *two values*, either both numbers, or a text and a number, as column to plot
+
+# Column to plot is a list with structs that are neither (number, number) nor (text, number)
+statement error
+FROM plot((
+    VALUES ([(1, true), (2, false), (3, NULL)])
+));
+----
+Binder Error: plot() requires a list of struct of two values, *either both numbers, or a text and a number*, as column to plot
+
+# Strings on x axis in Bar chart
+statement ok
+FROM plot((
+    VALUES ([('a', 4), ('b', 1), ('c', 0), ('d', 1), ('e', 4)])
+), type=bar);
+
+# Strings on x axis in BarHM chart
+statement ok
+FROM plot((
+    VALUES ([('a', 4), ('b', 1), ('c', 0), ('d', 1), ('e', 4)])
+), type=barhm);
+
+# Strings on x axis in BarHS chart
+statement ok
+FROM plot((
+    VALUES ([('a', 4), ('b', 1), ('c', 0), ('d', 1), ('e', 4)])
+), type=barhs);
+
+# Strings on x axis in BarV chart
+statement ok
+FROM plot((
+    VALUES ([('a', 4), ('b', 1), ('c', 0), ('d', 1), ('e', 4)])
+), type=barv);
+
+# Strings on x axis in BarVM chart
+statement ok
+FROM plot((
+    VALUES ([('a', 4), ('b', 1), ('c', 0), ('d', 1), ('e', 4)])
+), type=barvm);
+
+# Strings on x axis FORBIDDEN in Line chart
+statement error
+FROM plot((
+    VALUES ([('a', 4), ('b', 1), ('c', 0), ('d', 1), ('e', 4)])
+), type=line);
+----
+Binder Error: plot types "line" and "scatter" only work with numeric x values
+
+# Strings on x axis FORBIDDEN in Scatter chart
+statement error
+FROM plot((
+    VALUES ([('a', 4), ('b', 1), ('c', 0), ('d', 1), ('e', 4)])
+), type=scatter);
+----
+Binder Error: plot types "line" and "scatter" only work with numeric x values
+
+# Multiple plots in one query
+statement ok
+FROM plot((
+    VALUES ([('a', 4), ('b', 1), ('c', 0), ('d', 1), ('e', 4)]),
+           ([('f', 5), ('g', 2), ('h', 1), ('i', 2), ('j', 5)])
+));
