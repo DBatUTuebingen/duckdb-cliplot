@@ -30,9 +30,9 @@ FROM plot((
   The plot column will be replaced with a plot for each row of the input table. It must be present and, for an arbitrary numeric type `number`, hold either of
   - `STRUCT(number, number)[]`
   - `STRUCT(varchar, number)[]`
-  
-  If not specified otherwise, the last column in the table is used as plot column. 
-  
+
+  If not specified otherwise, the last column in the table is used as plot column.
+
   If a _named_ struct is used, such as `{'name1': val1, 'name2': val2}`, `'name1'` and `'name2'` will be used as the plot's axis labels. By default, the axis labels are `'x'` and `'y'`.
 
 - `col`: `varchar`, optional. Name of the plot column. If this is specified, the column with the given name is used for plotting. Otherwise, the last column of the input table is used by default.
