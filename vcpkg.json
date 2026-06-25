@@ -2,8 +2,7 @@
     "dependencies": [
         "nlohmann-json",
         "argparse",
-        "magic-enum",
-        "p-ranav-csv2"
+        "magic-enum"
     ],
     "vcpkg-configuration": {
         "overlay-ports": [
