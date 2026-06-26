@@ -46,6 +46,12 @@ set(CMAKE_C_FLAGS "${SAVED_C_FLAGS}")
 set(CMAKE_CXX_FLAGS_DEBUG "${SAVED_CXX_FLAGS_DEBUG}")
 set(CMAKE_C_FLAGS_DEBUG "${SAVED_C_FLAGS_DEBUG}")
 
+# Remove libstdc++exp from incplot-lib libraries. It's no longer needed and
+# not supported out of the box by the CI runner building our extension.
+get_target_property(INCPLOT_LIB_LIBS incplot-lib LINK_LIBRARIES)
+list(REMOVE_ITEM INCPLOT_LIB_LIBS stdc++exp)
+set_target_properties(incplot-lib PROPERTIES LINK_LIBRARIES "${INCPLOT_LIB_LIBS}")
+
 # Build extension targets
 build_static_extension(${TARGET_NAME} ${EXTENSION_SOURCES})
 build_loadable_extension(${TARGET_NAME} " " ${EXTENSION_SOURCES})

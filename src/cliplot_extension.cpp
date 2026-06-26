@@ -53,7 +53,7 @@ std::string generate_plot(const incom::terminal_plot::DataStore::varCol_t &xs_ve
 	dp_ctor.plot_type_name = plot_type;
 
 	dp_ctor.lts_colID = 0;
-	dp_ctor.v_colIDs = {1};
+	dp_ctor.v_colIDs = std::vector<size_t>{1};
 	dp_ctor.colScheme = incstd::console::color_schemes::defaultScheme16;
 	dp_ctor.filter_outsideStdDev = std::nullopt;
 	auto dp = incom::terminal_plot::DesiredPlot(dp_ctor);
