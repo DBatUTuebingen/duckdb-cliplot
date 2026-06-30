@@ -17,6 +17,10 @@ include_directories(src/include)
 
 set(EXTENSION_SOURCES src/cliplot_extension.cpp)
 
+# Prevent incplot-lib from linking to -lstdc++exp which is not available in CI
+# Create an empty interface library to satisfy incplot-lib's dependency on stdc++exp
+add_library(stdc++exp INTERFACE)
+
 # Add incplot-lib as a subdirectory (before building the extension)
 # Set options to build everything as static to avoid export issues
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
@@ -45,12 +49,6 @@ set(CMAKE_CXX_FLAGS "${SAVED_CXX_FLAGS}")
 set(CMAKE_C_FLAGS "${SAVED_C_FLAGS}")
 set(CMAKE_CXX_FLAGS_DEBUG "${SAVED_CXX_FLAGS_DEBUG}")
 set(CMAKE_C_FLAGS_DEBUG "${SAVED_C_FLAGS_DEBUG}")
-
-# Remove libstdc++exp from incplot-lib libraries. It's no longer needed and
-# not supported out of the box by the CI runner building our extension.
-get_target_property(INCPLOT_LIB_LIBS incplot-lib LINK_LIBRARIES)
-list(REMOVE_ITEM INCPLOT_LIB_LIBS stdc++exp)
-set_target_properties(incplot-lib PROPERTIES LINK_LIBRARIES "${INCPLOT_LIB_LIBS}")
 
 # Build extension targets
 build_static_extension(${TARGET_NAME} ${EXTENSION_SOURCES})
