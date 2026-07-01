@@ -8,8 +8,13 @@ set(LOADABLE_EXTENSION_NAME ${TARGET_NAME}_loadable_extension)
 
 project(${TARGET_NAME})
 
-# incplot-lib requires C++23
-set(CMAKE_CXX_STANDARD "23" CACHE STRING "C++ standard to enforce")
+# incplot-lib requires C++23.
+# Force C++23 globally (CACHE FORCE) so DuckDB's submodule build picks it up too.
+# Without this, DuckDB's CMake sets CMAKE_CXX_STANDARD 11 and the static constexpr
+# class-type member duckdb::BufferedFileWriter::DEFAULT_OPEN_FLAGS gets emitted as
+# a strong symbol in multiple translation units, breaking the plan_serializer link
+# on arm64 / GCC 14 (duckdb/duckdb#22097). In C++17 and above the member is implicitly inline.
+set(CMAKE_CXX_STANDARD "23" CACHE STRING "C++ standard to enforce" FORCE)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
